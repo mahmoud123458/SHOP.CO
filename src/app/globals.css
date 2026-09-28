@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@font-face {
+  font-family: "Integral CF";
+  src: url("../../public/fonts/fonts/Fontspring-DEMO-integralcf-regular.otf")
+    format("woff2");
+  font-weight: 400;
+  font-style: normal;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@font-face {
+  font-family: "Integral CF";
+  src: url("../../public/fonts/fonts/Fontspring-DEMO-integralcf-bold.otf")
+    format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-size: 40px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../public/fonts/fonts/Satoshi-Regular.otf") format("woff2");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../public/fonts/fonts/Satoshi-Medium.otf") format("woff2");
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../public/fonts/fonts/Satoshi-Bold.otf") format("woff2");
+  font-weight: 700;
+}
+
+@theme {
+  --font-integral: "Integral CF", sans-serif;
+  --font-satoshi: "Satoshi", sans-serif;
+  --font-versace: var(--font-versace), serif;
+  --font-zara: var(--font-zara), sans-serif;
+  --font-gucci: var(--font-gucci), serif;
+  --font-prada: var(--font-prada), serif;
+  --font-calvin: var(--font-calvin), sans-serif;
+}
+
+html,
+body {
+  width: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+}
+
+.print-receipt-header {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-receipt-target,
+  .print-receipt-target * {
+    visibility: visible !important;
+  }
+
+  .print-receipt-target {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+  }
+
+  .print-receipt-header {
+    display: block !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
 }

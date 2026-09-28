@@ -1,69 +1,147 @@
-import Image from "next/image";
+import Category from "./_components/Category/category";
+import Hero from "./_components/Hero/Hero";
+import NewArrivals from "./_components/NewArrivals/NewArrivals";
+import TopSelling from "./_components/TopSelling/TopSelling";
+import Testimonials from "./_components/Testimonials/Testimonials";
+import type { ProductType } from "./_components/Product/Product";
 
-export default function Home() {
+const API_URL = "https://ecommerce.routemisr.com/api/v1";
+
+type ApiListResponse<T> = {
+  data: T[];
+  metadata?: {
+    results?: number;
+  };
+};
+
+type HomeCategory = {
+  _id: string;
+  name: string;
+  image: string;
+};
+
+type HomeReview = {
+  _id: string;
+  rating: number;
+  review: string;
+  createdAt: string;
+  user?: {
+    name?: string;
+  };
+};
+
+function pickShowcaseProducts(products: ProductType[]) {
+  const distinctProducts: ProductType[] = [];
+  const usedTitles = new Set<string>();
+  const usedCategories = new Set<string>();
+
+  for (const product of products) {
+    const title = product.title.trim().toLowerCase();
+    const category = product.category?._id;
+
+    if (
+      !title ||
+      usedTitles.has(title) ||
+      (category && usedCategories.has(category))
+    ) {
+      continue;
+    }
+
+    distinctProducts.push(product);
+    usedTitles.add(title);
+    if (category) usedCategories.add(category);
+
+    if (distinctProducts.length === 4) return distinctProducts;
+  }
+
+  for (const product of products) {
+    const title = product.title.trim().toLowerCase();
+
+    if (!title || usedTitles.has(title)) continue;
+
+    distinctProducts.push(product);
+    usedTitles.add(title);
+
+    if (distinctProducts.length === 4) break;
+  }
+
+  return distinctProducts;
+}
+
+async function fetchList<T>(endpoint: string): Promise<ApiListResponse<T>> {
+  const response = await fetch(`${API_URL}/${endpoint}`, { cache: "no-store" });
+
+  if (!response.ok) {
+    throw new Error(`The store API returned ${response.status}.`);
+  }
+
+  const result: unknown = await response.json();
+
+  if (
+    typeof result !== "object" ||
+    result === null ||
+    !("data" in result) ||
+    !Array.isArray(result.data)
+  ) {
+    throw new Error("The store API returned an unexpected response.");
+  }
+
+  return result as ApiListResponse<T>;
+}
+
+function errorMessage(result: PromiseSettledResult<unknown>) {
+  if (result.status === "fulfilled") return "";
+
+  console.error("Home page API request failed:", result.reason);
+  return "Couldn't load this section. Please refresh the page to try again.";
+}
+
+export default async function Home() {
+  const [categoriesResult, arrivalsResult, topSellingResult, reviewsResult] =
+    await Promise.allSettled([
+      fetchList<HomeCategory>("categories"),
+      fetchList<ProductType>("products?sort=-createdAt&limit=20"),
+      fetchList<ProductType>("products?sort=-sold&limit=20"),
+      fetchList<HomeReview>("reviews?sort=-createdAt&limit=6"),
+    ]);
+
+  const categories =
+    categoriesResult.status === "fulfilled" ? categoriesResult.value.data : [];
+  const arrivals =
+    arrivalsResult.status === "fulfilled"
+      ? pickShowcaseProducts(arrivalsResult.value.data)
+      : [];
+  const topSelling =
+    topSellingResult.status === "fulfilled"
+      ? pickShowcaseProducts(topSellingResult.value.data)
+      : [];
+  const reviews =
+    reviewsResult.status === "fulfilled" ? reviewsResult.value.data : [];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div>
+      <Hero
+        categoriesCount={
+          categoriesResult.status === "fulfilled"
+            ? categoriesResult.value.data.length
+            : undefined
+        }
+        productsCount={
+          arrivalsResult.status === "fulfilled"
+            ? arrivalsResult.value.metadata?.results
+            : undefined
+        }
+      />
+      <Category
+        categories={categories}
+        error={errorMessage(categoriesResult)}
+      />
+      <NewArrivals products={arrivals} error={errorMessage(arrivalsResult)} />
+      <TopSelling
+        products={topSelling}
+        error={errorMessage(topSellingResult)}
+      />
+      <Testimonials reviews={reviews} error={errorMessage(reviewsResult)} />
     </div>
   );
 }
