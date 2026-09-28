@@ -3,8 +3,11 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 
-export default function useFetch(endPoint: string) {
-  const [data, setData] = useState<any[]>([]);
+export default function useFetch<T = any[]>(
+  endPoint: string,
+  initialData: T = [] as T,
+) {
+  const [data, setData] = useState<T>(initialData);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,10 +22,10 @@ export default function useFetch(endPoint: string) {
         console.log("ENDPOINT:", endPoint);
         console.log("API RESPONSE:", response.data);
 
-        setData(response.data.data || []);
+        setData(response.data.data ?? initialData);
       } catch (error) {
         console.error("API ERROR:", error);
-        setData([]);
+        setData(initialData);
       } finally {
         setLoading(false);
       }

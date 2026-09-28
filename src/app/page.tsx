@@ -4,6 +4,7 @@ import NewArrivals from "./_components/NewArrivals/NewArrivals";
 import TopSelling from "./_components/TopSelling/TopSelling";
 import Testimonials from "./_components/Testimonials/Testimonials";
 import type { ProductType } from "./_components/Product/Product";
+import { connection } from "next/server";
 
 const API_URL = "https://ecommerce.routemisr.com/api/v1";
 
@@ -97,6 +98,8 @@ function errorMessage(result: PromiseSettledResult<unknown>) {
 }
 
 export default async function Home() {
+  await connection();
+
   const [categoriesResult, arrivalsResult, topSellingResult, reviewsResult] =
     await Promise.allSettled([
       fetchList<HomeCategory>("categories"),

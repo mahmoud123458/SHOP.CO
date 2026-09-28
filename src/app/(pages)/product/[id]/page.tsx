@@ -165,7 +165,7 @@ export default function ProductDetails() {
   const {
     data: productData,
     loading: productLoading,
-  } = useFetch(`products/${productId}`);
+  } = useFetch<ProductType | null>(`products/${productId}`, null);
 
   
   
@@ -240,7 +240,7 @@ export default function ProductDetails() {
     return <LoadingScreen />;
   }
 
-  const product = productData as ProductType;
+  const product = productData;
 
   if (!product) {
     return (
@@ -252,6 +252,7 @@ export default function ProductDetails() {
     );
   }
 
+  const loadedProduct = product;
   
   
   
@@ -307,7 +308,7 @@ export default function ProductDetails() {
   
 
   async function handleAddToCart() {
-    await addToCart(product._id, quantity);
+    await addToCart(loadedProduct._id, quantity);
 
     setCartNotification(true);
 
@@ -321,7 +322,7 @@ export default function ProductDetails() {
   
 
   function increaseQuantity() {
-    if (quantity < product.quantity) {
+    if (quantity < loadedProduct.quantity) {
       setQuantity((prev) => prev + 1);
     }
   }
