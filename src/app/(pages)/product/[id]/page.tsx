@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import axios from "axios";
 import Cookies from "js-cookie";
@@ -97,6 +97,7 @@ type DecodedTokenType = {
 
 export default function ProductDetails() {
   const params = useParams();
+  const router = useRouter();
 
   const { addToCart } = useCart();
 
@@ -308,6 +309,11 @@ export default function ProductDetails() {
   
 
   async function handleAddToCart() {
+    if (!Cookies.get("token")) {
+      router.push("/login");
+      return;
+    }
+
     await addToCart(loadedProduct._id, quantity);
 
     setCartNotification(true);

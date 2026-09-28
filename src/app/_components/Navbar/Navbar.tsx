@@ -302,8 +302,9 @@ function Navbar() {
 
           
 
-          <Link href="/cart">
+          <Link href={isAuthenticated ? "/cart" : "/login"}>
             <IconButton
+              aria-label={isAuthenticated ? "Shopping cart" : "Log in to view your cart"}
               sx={{
                 color: "black",
                 position: "relative",
